@@ -5,6 +5,8 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { buildInterior } from './interior.js';
 
 // Gradient sky dome: warm haze at the horizon, soft blue overhead.
@@ -25,11 +27,12 @@ export function createTour(canvas, { quality = 'high' } = {}) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.AgXToneMapping;
-  renderer.toneMappingExposure = 1.02;
+  renderer.toneMappingExposure = 1.1;
 
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xece5d9, 28, 140);
-  scene.add(sky());
+  const skyDome = sky();
+  scene.add(skyDome);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.32;
@@ -46,6 +49,36 @@ export function createTour(canvas, { quality = 'high' } = {}) {
 
   const house = buildInterior();
   scene.add(house.root);
+
+  // Poly Haven sky (lighting + view through the glazing) and furniture models, loaded progressively
+  const base = import.meta.env.BASE_URL + 'assets/';
+  new HDRLoader().load(base + 'hdri/eilenriede_park_2k.hdr', (hdr) => {
+    hdr.mapping = THREE.EquirectangularReflectionMapping;
+    const env = pmrem.fromEquirectangular(hdr).texture;
+    scene.environment = env; scene.environmentIntensity = 0.42;
+    scene.background = hdr; scene.backgroundIntensity = 0.85; scene.backgroundRotation.y = 1.2; scene.environmentRotation.y = 1.2;
+    skyDome.visible = false;
+    house.root.traverse((o) => { if (o.name === 'hill' || o.name === 'tree') o.visible = false; });
+    scene.fog = new THREE.Fog(0xe9e6df, 60, 400);
+  });
+  const loader = new GLTFLoader();
+  const cache = new Map();
+  const getModel = (id) => {
+    if (!cache.has(id)) cache.set(id, loader.loadAsync(`${base}models/${id}.glb`).then((g) => {
+      g.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; if (o.material) o.material.envMapIntensity = 1; } });
+      return g.scene;
+    }));
+    return cache.get(id);
+  };
+  house.models.forEach(({ id, at, ry = 0, s = 1, align = 'floor' }) => {
+    getModel(id).then((src) => {
+      const obj = src.clone(true);
+      obj.scale.setScalar(s); obj.rotation.y = ry; obj.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(obj), c = bb.getCenter(new THREE.Vector3());
+      obj.position.set(at[0] - c.x, at[1] - (align === 'hang' ? bb.max.y : bb.min.y), at[2] - c.z);
+      house.root.add(obj);
+    }).catch(() => {});
+  });
 
   const cam = new THREE.PerspectiveCamera(52, 1, 0.05, 600);
   const st = house.stations;

@@ -91,27 +91,11 @@ export function buildInterior() {
     for (let i = 0; i < count; i++) { o.position.set(at.x + step.x * i, at.y, at.z + step.z * i); o.updateMatrix(); inst.setMatrixAt(i, o.matrix); }
     inst.castShadow = true; inst.receiveShadow = true; root.add(inst); return inst;
   };
-  const plant = (x, y, z, s = 1) => {
-    cyl(0.28 * s, 0.22 * s, 0.55 * s, x, y, z, M.terracotta, 28);
-    const g = new THREE.SphereGeometry(1, 18, 10);
-    for (let i = 0; i < 11; i++) {
-      const a = (i / 11) * Math.PI * 2 + i, h = (1.0 + (i % 4) * 0.28) * s;
-      const stem = cyl(0.012, 0.016, h, x, y + 0.5 * s, z, M.leaf2, 6);
-      stem.rotation.set(Math.sin(a) * 0.25, 0, Math.cos(a) * 0.25);
-      const leaf = new THREE.Mesh(g, i % 2 ? M.leaf : M.leaf2);
-      leaf.scale.set(0.16 * s, 0.42 * s, 0.012);
-      leaf.position.set(x + Math.cos(a) * 0.32 * s, y + 0.5 * s + h, z + Math.sin(a) * 0.32 * s);
-      leaf.rotation.set(Math.sin(a) * 0.5, a, Math.cos(a) * 0.4);
-      put(leaf);
-      const ph = Math.random() * 6;
-      anims.push((t) => { leaf.rotation.z = Math.cos(a) * 0.4 + Math.sin(t * 0.8 + ph) * 0.03; });
-    }
-  };
   const tree = (x, z, s = 1) => {
-    cyl(0.12 * s, 0.18 * s, 2.6 * s, x, 0, z, M.walnutDark, 10);
+    cyl(0.12 * s, 0.18 * s, 2.6 * s, x, 0, z, M.walnutDark, 10).name = 'tree';
     const g = new THREE.IcosahedronGeometry(1, 2);
     [[0, 3.2, 0, 1.6], [0.9, 2.8, 0.4, 1.1], [-0.8, 3.6, -0.3, 1.2], [0.2, 4.2, 0.2, 1.0]].forEach(([dx, dy, dz, r], i) => {
-      const m = new THREE.Mesh(g, i % 2 ? M.leaf2 : M.leaf); m.position.set(x + dx * s, dy * s, z + dz * s); m.scale.setScalar(r * s); put(m);
+      const m = new THREE.Mesh(g, i % 2 ? M.leaf2 : M.leaf); m.position.set(x + dx * s, dy * s, z + dz * s); m.scale.setScalar(r * s); m.name = 'tree'; put(m);
     });
   };
 
@@ -124,7 +108,7 @@ export function buildInterior() {
   const hillG = new THREE.SphereGeometry(1, 24, 12);
   for (let i = 0; i < 14; i++) {
     const a = (i / 14) * Math.PI * 2, r = 70 + (i % 3) * 12;
-    const h = new THREE.Mesh(hillG, M.lawn); h.scale.set(18 + (i % 4) * 6, 6 + (i % 3) * 3, 14); h.position.set(Math.cos(a) * r, -2, Math.sin(a) * r); root.add(h);
+    const h = new THREE.Mesh(hillG, M.lawn); h.scale.set(18 + (i % 4) * 6, 6 + (i % 3) * 3, 14); h.position.set(Math.cos(a) * r, -2, Math.sin(a) * r); h.name = 'hill'; root.add(h);
   }
 
   // ---------- structure ----------
@@ -192,8 +176,6 @@ export function buildInterior() {
   arc.position.set(-2.3 - 1.0, 1.0, 1.7); arc.rotation.z = 0.15; put(arc);
   cyl(0.22, 0.05, 0.22, -3.5, 1.6, 1.4, M.brass, 24);
   point(-3.5, 1.5, 1.4, 3, 4);
-  plant(-6.35, 0.06, 3.9, 1.25);
-  plant(-0.5, 0.06, -4.4, 0.9);
 
   // ---------- kitchen ----------
   const cab = (x0, x1, y0, y1) => {
@@ -213,11 +195,7 @@ export function buildInterior() {
     const x = 3.1 + i * 0.9;
     cyl(0.2, 0.2, 0.06, x, 0.72, -0.85, M.tan, 28);
     [[0.12, 0.12], [-0.12, 0.12], [0.12, -0.12], [-0.12, -0.12]].forEach(([dx, dz]) => cyl(0.012, 0.012, 0.68, x + dx, 0.06, -0.85 + dz, M.black, 8));
-    // pendant
-    cyl(0.006, 0.006, 0.95, x, 2.25, -1.7, M.black, 6);
-    cyl(0.13, 0.13, 0.26, x, 2.0, -1.7, M.black, 28);
-    const lens = cyl(0.11, 0.11, 0.01, x, 1.995, -1.7, M.glow, 24); lens.castShadow = false;
-    point(x, 1.85, -1.7, 4, 4.5);
+    point(x, 1.75, -1.7, 4, 4.5);
   }
   // wine wall on the right wall
   box(0.4, 2.6, 2.0, 6.7, 0.2, -3.5, M.walnutDark);
@@ -231,16 +209,10 @@ export function buildInterior() {
   // ---------- dining ----------
   box(2.4, 0.06, 1.0, 3.5, 0.74, 2.6, M.oakSolid, 0.01);
   box(0.08, 0.68, 0.8, 2.5, 0.06, 2.6, M.oakSolid); box(0.08, 0.68, 0.8, 4.5, 0.06, 2.6, M.oakSolid);
-  [[2.8, 1.85], [3.5, 1.85], [4.2, 1.85], [2.8, 3.35], [3.5, 3.35], [4.2, 3.35]].forEach(([x, z]) => {
-    box(0.46, 0.08, 0.46, x, 0.44, z, M.linen, 0.04);
-    box(0.46, 0.42, 0.06, x, 0.52, z + (z < 2.6 ? -0.22 : 0.22), M.linen, 0.03);
-    [[0.18, 0.18], [-0.18, 0.18], [0.18, -0.18], [-0.18, -0.18]].forEach(([dx, dz]) => cyl(0.014, 0.014, 0.44, x + dx, 0.06, z + dz, M.oakSolid, 8));
-  });
   box(1.7, 0.05, 0.08, 3.5, 2.2, 2.6, M.black);
   const strip = box(1.6, 0.01, 0.05, 3.5, 2.19, 2.6, M.glow); strip.castShadow = false;
   cyl(0.004, 0.004, 1.0, 2.8, 2.25, 2.6, M.black, 4); cyl(0.004, 0.004, 1.0, 4.2, 2.25, 2.6, M.black, 4);
   point(3.5, 2.0, 2.6, 4, 4.5);
-  cyl(0.12, 0.09, 0.3, 3.5, 0.8, 2.6, M.ceramic, 24);
 
   // ---------- floating oak stair ----------
   for (let i = 0; i < 12; i++) box(1.15, 0.06, 0.33, 6.32, 0.283 * (i + 1) - 0.06, 0.9 + 0.33 * i + 0.165, M.oakSolid);
@@ -269,8 +241,6 @@ export function buildInterior() {
     const shade = cyl(0.17, 0.2, 0.22, x, F1 + 0.82, -4.55, M.glow, 24); shade.castShadow = false;
     point(x, F1 + 0.9, -4.4, 3, 4);
   });
-  box(1.5, 0.45, 0.45, -3.5, F1, -1.95, M.boucle, 0.08);
-  plant(-6.4, F1, 0.3, 1.1);
   box(1.0, 1.4, 0.04, -0.13, F1 + 0.9, -2.0, M.art2).rotation.y = -Math.PI / 2;
   spot(-3.5, 6.55, -3.0, -3.5, F1, -4.8, 40, true);
   spot(-5.8, 6.55, -0.8, -5.8, F1, -1.0, 22);
@@ -289,7 +259,6 @@ export function buildInterior() {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.02, 12, 64), M.brass); ring.position.set(4.6, F1 + 1.72, -4.82); put(ring);
   const mir = new THREE.Mesh(new THREE.CircleGeometry(0.45, 64), M.mirror); mir.position.set(4.6, F1 + 1.72, -4.83); root.add(mir);
   [3.95, 5.25].forEach((x) => { const g = cyl(0.07, 0.07, 0.24, x, F1 + 1.5, -4.75, M.glow, 20); g.castShadow = false; point(x, F1 + 1.6, -4.5, 1.6, 3); });
-  plant(1.0, F1, -4.3, 0.8);
   box(0.5, 0.45, 0.35, 1.2, F1, -2.6, M.oakSolid, 0.03);
   spot(2.4, 6.55, -3.0, 2.4, F1, -4.8, 38, true);
 
@@ -308,6 +277,29 @@ export function buildInterior() {
   [[-6.3, 3.6], [-3.2, 4.3], [0.2, 4.3], [3.4, 4.3]].forEach(([x, z]) => { box(1.4, 0.5, 0.6, x, ROOF, z, M.plasterOut, 0.05); const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 2), M.leaf2); b.scale.set(1.2, 0.6, 0.6); b.position.set(x, ROOF + 0.7, z); put(b); });
   const bulbs = [];
   for (let i = 0; i < 16; i++) { const u = i / 15; const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), M.glow); b.position.set(0.8 + u * 3.6, ROOF + 2.45 - Math.sin(u * Math.PI) * 0.3, -0.8); root.add(b); bulbs.push(b); }
+
+
+  // CC0 models from Poly Haven (public/assets/models). align: 'floor' sits on y, 'hang' hangs from y.
+  const models = [
+    { id: 'mid_century_lounge_chair', at: [-5.4, 0.06, 2.9], ry: 2.5 },
+    { id: 'potted_plant_02', at: [-6.4, 0.06, 4.2], s: 1.5 },
+    { id: 'potted_plant_02', at: [-0.6, 0.06, -4.45], s: 1.2, ry: 1 },
+    { id: 'ceramic_vase_02', at: [-4.45, 0.38, -0.75], s: 0.7 },
+    { id: 'ceramic_vase_01', at: [3.5, 0.8, 2.6] },
+    { id: 'ceramic_vase_04', at: [3.6, 1.89, -4.7], s: 0.6 },
+    { id: 'wooden_bowl_01', at: [4.6, 1.0, -1.75], s: 0.9 },
+    { id: 'potted_plant_04', at: [2.2, 1.0, -1.7], s: 0.8 },
+    ...[[2.8, 1.85, 0], [3.5, 1.85, 0], [4.2, 1.85, 0], [2.8, 3.35, Math.PI], [3.5, 3.35, Math.PI], [4.2, 3.35, Math.PI]].map(([x, z, ry]) => ({ id: 'dining_chair_02', at: [x, 0.06, z], ry })),
+    ...[3.1, 4.0, 4.9].map((x) => ({ id: 'modern_ceiling_lamp_01', at: [x, 3.2, -1.7], align: 'hang' })),
+    { id: 'Ottoman_01', at: [-3.5, F1, -1.9], s: 0.95 },
+    { id: 'modern_arm_chair_01', at: [-5.9, F1, -0.6], ry: 2.2 },
+    { id: 'standing_picture_frame_01', at: [-2.0, F1 + 0.5, -4.5], s: 0.8, ry: -0.3 },
+    { id: 'potted_plant_02', at: [-6.4, F1, 0.6], s: 1.3, ry: 2 },
+    { id: 'modern_wooden_cabinet', at: [-6.65, F1, 3.0], ry: Math.PI / 2 },
+    { id: 'ceramic_vase_01', at: [-6.6, F1 + 0.62, 2.6], s: 0.8 },
+    { id: 'potted_plant_04', at: [1.0, F1, -4.3], s: 1.2 },
+    { id: 'outdoor_table_chair_set_01', at: [-0.4, ROOF, 2.0], ry: 0.4 },
+  ];
 
   // camera stations: p = eye position, t = look target. Named ones are rooms.
   const stations = [
@@ -341,5 +333,5 @@ export function buildInterior() {
       { at: [2.6, 9.2, -2.6], title: 'Oak pergola', text: 'Shaded lounge with evening string lights.' } ] },
   ];
 
-  return { root, anims, stations, update: (t) => anims.forEach((a) => a(t)) };
+  return { root, anims, stations, models, update: (t) => anims.forEach((a) => a(t)) };
 }
