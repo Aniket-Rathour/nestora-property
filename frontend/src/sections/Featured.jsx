@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { LISTINGS } from '../data/content.js';
 
 export default function Featured() {
@@ -6,11 +7,11 @@ export default function Featured() {
       <div className="container">
         <div className="section-head row" data-reveal>
           <div><p className="eyebrow">Featured</p><h2>Sample verified listings</h2></div>
-          <a href="#top" className="link">View all properties →</a>
+          <Link to="/properties" className="link">View all properties →</Link>
         </div>
         <div className="listings">
           {LISTINGS.map((p, i) => (
-            <article key={p.title} className="listing" data-reveal style={{ '--d': `${i * 0.1}s` }}>
+            <Link to="/properties" key={p.title} className="listing" data-reveal style={{ '--d': `${i * 0.1}s` }}>
               <div className="listing-img">
                 <img loading="lazy" src={`https://images.unsplash.com/${p.img}?auto=format&fit=crop&w=700&q=75`} alt={p.title} />
                 <span className="pill">{p.tag}</span>
@@ -21,7 +22,7 @@ export default function Featured() {
                 <p className="area">{p.area}</p>
                 <p className="meta">{p.beds} Beds · {p.baths} Baths · {p.sqft} sq ft</p>
               </div>
-            </article>
+            </Link>
           ))}
         </div>
       </div>

@@ -1,32 +1,45 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
-import useScrollEffects from './hooks/useScrollEffects.js';
-import Showcase from './sections/Showcase.jsx';
-import Marquee from './sections/Marquee.jsx';
-import Hero from './sections/Hero.jsx';
-import Services from './sections/Services.jsx';
-import Featured from './sections/Featured.jsx';
-import HowItWorks from './sections/HowItWorks.jsx';
-import Trust from './sections/Trust.jsx';
-import OwnerCta from './sections/OwnerCta.jsx';
+import HomePage from './pages/HomePage.jsx';
+import Listings from './pages/Listings.jsx';
+import PropertyTour from './pages/PropertyTour.jsx';
 
-export default function App() {
-  useScrollEffects();
+// Scroll to top on page change, or to #hash targets on the home page.
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    if (hash) {
+      const t = setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' }), 60);
+      return () => clearTimeout(t);
+    }
+    window.scrollTo(0, 0);
+  }, [pathname, hash]);
+  return null;
+}
+
+function Shell({ children }) {
   return (
     <>
       <div className="progress" aria-hidden="true" />
       <Navbar />
-      <main>
-        <Hero />
-        <Marquee />
-        <Showcase />
-        <Services />
-        <Featured />
-        <HowItWorks />
-        <Trust />
-        <OwnerCta />
-      </main>
+      {children}
       <Footer />
     </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <ScrollManager />
+      <Routes>
+        <Route path="/" element={<Shell><HomePage /></Shell>} />
+        <Route path="/properties" element={<Shell><Listings /></Shell>} />
+        <Route path="/properties/:slug" element={<PropertyTour />} />
+        <Route path="*" element={<Shell><HomePage /></Shell>} />
+      </Routes>
+    </BrowserRouter>
   );
 }

@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import HouseCanvas from '../components/HouseCanvas.jsx';
+import Scene3D from '../components/Scene3D.jsx';
 
 const STEPS = [
-  { t: 'Verified owner', d: 'Identity and ownership are confirmed before anything is published.' },
-  { t: 'Documents checked', d: 'Titles and approvals are reviewed so there are no surprises later.' },
-  { t: 'Visits arranged', d: 'We schedule viewings and connect you with serious buyers or tenants.' },
+  { t: 'Buildings', d: 'Approvals, structure and builder history checked for every listing.' },
+  { t: 'Roads & transit', d: 'Metro, highways and daily commute times mapped around the home.' },
+  { t: 'Utilities & green', d: 'Power, water, solar readiness and parks within walking distance.' },
 ];
 
 export default function Showcase() {
@@ -26,16 +26,15 @@ export default function Showcase() {
   return (
     <section id="showcase" className="showcase" ref={track}>
       <div className="showcase-sticky">
-        <p className="eyebrow light">Inside every listing</p>
         <div className="device">
           <div className="device-bar">
             <span className="device-logo">Nestora</span>
-            <span className="device-links"><i>Buy</i><i>Rent</i><i>Sell</i></span>
-            <span className="device-pill">List property</span>
+            <span className="device-links"><i className="on">Neighbourhood</i><i>Transit</i><i>Utilities</i></span>
+            <span className="device-pill">Explore area</span>
           </div>
           <div className="device-body">
             <div className="device-copy">
-              <h2>Every home,<br /><em>verified.</em></h2>
+              <h2>Know the city,<br /><em>not just the house.</em></h2>
               <ul>
                 {STEPS.map((s, i) => (
                   <li key={s.t} className={i === step ? 'on' : ''}>
@@ -46,8 +45,9 @@ export default function Showcase() {
               </ul>
               <div className="device-rail"><b /></div>
             </div>
-            <div className="device-model"><HouseCanvas mode="scroll" trackRef={track} ty={2.2} /></div>
+            <div className="device-model"><Scene3D kind="city" mode="scroll" trackRef={track} /></div>
           </div>
+          <div className="device-foot"><span>01 / 03</span><span>Live city model</span></div>
         </div>
         <div className="device-glow" aria-hidden="true" />
       </div>
