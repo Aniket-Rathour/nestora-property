@@ -292,6 +292,7 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
 .stamp { position: absolute; right: 8px; top: 8px; width: 58px; height: 58px; border-radius: 50%; border: 1px solid rgba(27,36,48,.35); display: grid; place-content: center; text-align: center; font-size: 1rem; color: var(--navy); line-height: 1; }
 .stamp small { display: block; margin-top: 3px; font-size: .5rem; letter-spacing: .16em; text-transform: uppercase; }
 @keyframes spinSlow { to { rotate: 360deg; } }
+@keyframes ring { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .poster-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
 .poster-type { font-size: .68rem; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
 .poster h3 { font: 500 1.6rem var(--serif); line-height: 1.15; }
@@ -330,15 +331,6 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
 .step-btn { background: #2b2c2f; color: #fff; border: 0; padding: 11px 28px; border-radius: 3px; font: 500 .8rem var(--sans); letter-spacing: .02em; cursor: pointer; transition: background .25s, transform .25s var(--ease); }
 .step-btn:hover { background: var(--navy); transform: translateY(-2px); }
 
-.room { position: absolute; inset: -20px; transform: translate(var(--px, 0), var(--py, 0)); transition: transform .8s cubic-bezier(.2,.7,.2,1); animation: fadeIn .8s ease both; }
-.room img { width: 100%; height: 100%; object-fit: cover; animation: kenburns 18s ease-out both; }
-.room::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,12,16,.45) 0%, rgba(10,12,16,0) 22%, rgba(10,12,16,0) 70%, rgba(10,12,16,.5) 100%); pointer-events: none; }
-@keyframes kenburns { from { transform: scale(1.12); } to { transform: scale(1.02); } }
-.spot { position: absolute; z-index: 2; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 0; background: rgba(255,255,255,.92); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.25); transition: transform .3s var(--ease); animation: fadeIn .6s ease .5s both; }
-.spot svg { width: 22px; height: 22px; }
-.spot::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.8); animation: ring 2.2s ease-out infinite; }
-.spot:hover, .spot.on { transform: scale(1.12); }
-@keyframes ring { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .room-title { position: absolute; left: 50%; bottom: 74px; z-index: 5; transform: translateX(-50%); text-align: center; color: #fff; }
 .room-title span { font-size: .7rem; letter-spacing: .18em; text-transform: uppercase; opacity: .8; }
 .room-title h2 { color: #fff; font: 400 clamp(1.6rem, 2.6vw, 2.2rem) var(--sans); animation: fadeUp .7s var(--ease) both; }
@@ -385,6 +377,30 @@ h3 { font-size: 1.1rem; font-weight: 600; color: var(--navy); }
 .d-checks { display: grid; gap: 8px; font-size: .9rem; }
 .d-checks li::before { content: '✓'; color: #2fa66a; font-weight: 700; margin-right: 10px; }
 .d-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+
+/* 3D walkthrough */
+.walk { position: absolute; inset: 0; background: #e9e4da; overflow: hidden; }
+.walk canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s ease; touch-action: none; }
+.walk.ready canvas { opacity: 1; }
+.walk::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(10,12,16,.38) 0%, rgba(10,12,16,0) 20%, rgba(10,12,16,0) 72%, rgba(10,12,16,.42) 100%); }
+.spot3d { position: absolute; left: 0; top: 0; z-index: 3; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; border: 0; background: rgba(255,255,255,.94); color: var(--ink); display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.25); opacity: 0; pointer-events: none; transition: opacity .4s ease; will-change: transform; }
+.spot3d.show { opacity: 1; pointer-events: auto; }
+.spot3d svg { width: 21px; height: 21px; }
+.spot3d::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); animation: ring 2.2s ease-out infinite; }
+.spot3d:hover { background: #fff; }
+.walk-rail { position: absolute; z-index: 4; left: 74px; top: 50%; transform: translateY(-50%); display: grid; gap: 4px; }
+.walk-rail button { display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 4px 0; cursor: pointer; color: rgba(255,255,255,.55); font: 500 .76rem var(--sans); letter-spacing: .04em; transition: color .3s; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+.walk-rail i { width: 18px; height: 1px; background: currentColor; transition: width .4s var(--ease); }
+.walk-rail li.on button { color: #fff; }
+.walk-rail li.on i { width: 34px; }
+.walk-hint { position: absolute; z-index: 4; right: 74px; top: 50%; transform: translateY(-50%) rotate(90deg); transform-origin: center; font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.7); }
+.walk-loading { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--bg); color: var(--muted); font-size: .85rem; letter-spacing: .06em; }
+.walk-loading span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--navy); animation: spinSlow .9s linear infinite; }
+@keyframes spinSlow { to { rotate: 360deg; } }
+@keyframes ring { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@media (max-width: 800px) {
+  .walk-rail, .walk-hint { display: none; }
+}
 
 @media (max-width: 1000px) {
   .poster-grid { grid-template-columns: repeat(2, 1fr); }
